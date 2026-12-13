@@ -1,17 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Junior Year Finals</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff3fa;color:#594064;font-family:Arial,sans-serif}
+main{max-width:850px;margin:auto;padding:16px}
+header{text-align:center;padding:30px 10px;background:linear-gradient(135deg,#ffcce5,#d9c5ff);border-radius:25px}
+h1{font-size:30px;margin:12px 0}
+h2{font-size:21px}
+.card{background:white;padding:18px;margin:15px 0;border:1px solid #eeddec;border-radius:22px;box-shadow:0 5px 15px #b58db515}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stat{background:#faf0ff;padding:15px 5px;border-radius:15px}
+.stat b{display:block;font-size:25px;color:#a267b5}
+.track{height:13px;background:#f3e7f6;border-radius:20px;overflow:hidden;margin:12px 0}
+.fill{height:100%;background:linear-gradient(90deg,#ec9ec8,#b08ce9);transition:.4s}
+button,select{border:0;background:#eedcfb;color:#68447e;padding:12px;border-radius:12px;font-size:14px;cursor:pointer}
+nav{display:flex;gap:6px;margin:16px 0;overflow:auto}
+nav button{flex:1;white-space:nowrap}
+.active{background:#a675c8;color:white}
+.task{display:flex;align-items:center;gap:12px;padding:13px 5px;border-bottom:1px solid #f6edf7;font-size:14px}
+input{width:21px;height:21px;accent-color:#b080d0;flex-shrink:0}
+.done{text-decoration:line-through;color:#ad9ab2}
+.hidden{display:none}
+.center{text-align:center}
+.timer{font-size:58px;color:#a675c8;font-weight:bold;margin:20px}
+.reward{background:#faf0ff;padding:14px;margin:8px 0;border-radius:14px}
+.unlocked{background:#def3df;color:#438354}
+.bingo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{text-align:center;padding:20px 5px;border-radius:12px;background:#f7eafa;font-size:13px}
+.tile.unlocked{background:#def3df}
+small{color:#967b9f}
+footer{text-align:center;padding:20px;color:#a68caf}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div>🎀 ✨ 🌷</div>
+<h1>Junior Year Finals</h1>
+<p>One chapter closer to your dream.</p>
+<small>December 13 - 31, 2026</small>
+</header>
+
+<div class="card">
+<div class="stats">
+<div class="stat"><b id="xp">0</b>XP</div>
+<div class="stat"><b id="count">0/69</b>Tasks</div>
+<div class="stat"><b id="percent">0%</b>Progress</div>
+</div>
+<div class="track"><div class="fill" id="progress"></div></div>
+<div class="center" id="level"></div>
+</div>
+
+<nav>
+<button class="active" onclick="tab('daily',this)">🌷 Daily</button>
+<button onclick="tab('subjects',this)">📚 Courses</button>
+<button onclick="tab('focus',this)">⏳ Focus</button>
+<button onclick="tab('rewards',this)">🎁 Rewards</button>
+</nav>
+
+<section id="daily" class="card">
+<h2>🌸 Daily Missions</h2>
+<select id="day" onchange="render()"></select>
+<div id="missions"></div>
+</section>
+
+<section id="subjects" class="hidden"></section>
+
+<section id="focus" class="card hidden center">
+<h2>⏳ Focus Session</h2>
+<p>Small steps, big results.</p>
+<button onclick="setTimer(25)">25 min</button>
+<button onclick="setTimer(50)">50 min</button>
+<button onclick="setTimer(5)">Break</button>
+<div class="timer" id="clock">25:00</div>
+<button onclick="start()">Start ♡</button>
+<button onclick="pause()">Pause</button>
+<button onclick="setTimer(25)">Reset</button>
+<p id="sessions"></p>
+</section>
+
+<section id="rewards" class="card hidden">
+<h2>🎁 Your Rewards</h2>
+<div id="rewardList"></div>
+<h2>✨ Finals Bingo</h2>
+<div class="bingo" id="bingo"></div>
+</section>
+
+<div class="card">
+<h2>🗓 Exam Countdown</h2>
+<div id="exams"></div>
+</div>
+
+<footer>Made for a successful junior year ♡</footer>
+</main>
+
+<script>
+const courses=[
+{
+name:"Programming",
+emoji:"💻",
+exam:20,
+time:"9:00 - 11:00 AM",
+tasks:[
+"Python Programming Part 1",
+"Python Programming Part 2",
+"OOP and Regular Expressions",
+"System Programming Packages",
+"Packet Sniffing and Traffic Analysis",
+"Socket Module and Port Scanning",
+"Socket Port Scanning",
+"Forensic Investigations with Python",
+"Loops Reminder",
+"Nmap Installation Slides",
+"OOP and Regex Folder",
+"Packet Sniffing and Scapy Folder",
+"Lab 1",
+"Lab 2",
+"Lab 3 - Loops and If Statements",
+"Lab 4",
+"Lab 5",
+"Lab 6",
+"Lab 7 - Threads and Multiprocessing",
+"Lab 8 - TCP and UDP Client Server",
+"Lab 9 - Socket Methods and Nmap",
+"Lab 10 - Scapy",
+"Lab 11"
+]
+},
+{
+name:"Mathematics",
+emoji:"🧮",
+exam:22,
+time:"9:00 - 11:30 AM",
+tasks:[
+"Chapter 1 - Introduction",
+"Euclid",
+"OnBoard Proofs",
+"Powering and Fermat",
+"Diffie-Hellman",
+"Discrete and Chinese",
+"Group Theory and Rings",
+"Chapter 3.1 - Factorization",
+"Chapter 3.2 - Primality Testing",
+"Chapter 3.3 - RSA",
+"Post-Quantum Cryptography"
+]
+},
+{
+name:"Digital Forensics",
+emoji:"🔍",
+exam:24,
+time:"12:00 - 2:00 PM",
+tasks:[
+"Chapter 1 Updated",
+"Chapter 3",
+"Chapter 4",
+"Chapter 5",
+"Chapter 6 Part 1",
+"Chapter 6 Part 2",
+"Chapter 7 Part 1",
+"Chapter 7 Part 2",
+"Chapter 10",
+"Chapter 11",
+"Chapter 12"
+]
+},
+{
+name:"Operating Systems",
+emoji:"⚙️",
+exam:27,
+time:"9:00 - 11:00 AM",
+tasks:[
+"Week 1-2 - Chapters 1-2 Introduction",
+"Week 3 - Chapter 3 Process",
+"Week 4 - Process",
+"Week 5 - Chapter 4 Threads",
+"Week 6 - Chapter 5 CPU Scheduling",
+"Week 7 - CPU Scheduling Part 2",
+"Week 8 - Chapter 6 Synchronization",
+"Week 9 - Synchronization Part 2",
+"Week 10 - Chapter 8 Deadlocks",
+"Week 11 - Chapter 9 Main Memory",
+"Week 12 - Chapter 10 Virtual Memory",
+"Week 13 - Chapters 13-14 Files"
+]
+},
+{
+name:"IT Infrastructure",
+emoji:"☁️",
+exam:31,
+time:"9:00 - 11:00 AM",
+tasks:[
+"Week 1-3 - Chapter 12",
+"Week 4-5 - Wireless Network",
+"Week 6-7 - Chapter 20 Unicast Routing",
+"Week 8 - Chapters 1 and 2 Introduction",
+"Week 9 - Networking",
+"Week 10 - Chapter 11 Core Computing",
+"Week 11 - Chapter 6 System Performance",
+"Week 12 - Organizing Storage",
+"Week 13 - Role of IT",
+"Week 14 - Business Continuity Part 1",
+"Week 14 - Cloud and Grid Computing Part 2",
+"Week 15 - Infrastructure Lifecycle"
+]
+}
+];
+
+const plan={
+13:[[0,0,8,12],[1,0]],
+14:[[0,1,13,14,15],[1,1,2],[3,0]],
+15:[[0,2,10,16],[1,3,4],[3,1,2]],
+16:[[0,3,17,18],[1,5,6],[3,3]],
+17:[[0,5,6,9,19,20],[1,7,8],[3,4,5]],
+18:[[0,4,7,11,21,22],[1,9,10],[3,6,7]],
+19:[],
+20:[[2,0,1,2,3]],
+21:[],
+22:[[2,4,5,6,7],[3,8]],
+23:[[2,8,9,10]],
+24:[[3,9,10,11]],
+25:[[4,0,1,2]],
+26:[],
+27:[[4,3,4,5]],
+28:[[4,6,7,8]],
+29:[[4,9,10,11]],
+30:[],
+31:[]
+};
+
+const notes={
+19:"💻 Programming final review",
+20:"💻 Programming exam",
+21:"🧮 Mathematics final review",
+22:"🧮 Mathematics exam",
+23:"🔍 Digital Forensics final review",
+24:"🔍 Digital Forensics exam",
+25:"⚙️ Operating Systems review",
+26:"⚙️ Operating Systems final review",
+27:"⚙️ Operating Systems exam",
+30:"☁️ IT Infrastructure final review",
+31:"🎓 IT Infrastructure exam - You made it!"
+};
+
+let state={done:{},sessions:0};
+
+try{
+const saved=localStorage.getItem("junior-finals-v1");
+if(saved)state=JSON.parse(saved);
+}catch(e){}
+
+function save(){
+try{
+localStorage.setItem("junior-finals-v1",JSON.stringify(state));
+}catch(e){}
+}
+
+const el=id=>document.getElementById(id);
+const total=courses.reduce((a,c)=>a+c.tasks.length,0);
+
+for(let d=13;d<=31;d++){
+let o=document.createElement("option");
+o.value=d;
+o.textContent="December "+d;
+el("day").appendChild(o);
+}
+
+let now=new Date();
+el("day").value=now.getFullYear()===2026&&now.getMonth()===11?Math.max(13,Math.min(31,now.getDate())):13;
+
+function toggle(s,i){
+let k=s+"-"+i;
+state.done[k]=!state.done[k];
+save();
+render();
+}
+
+function task(s,i){
+let checked=state.done[s+"-"+i];
+return `<label class="task ${checked?"done":""}">
+<input type="checkbox" ${checked?"checked":""} onchange="toggle(${s},${i})">
+<span>${courses[s].tasks[i]}</span>
+</label>`;
+}
+
+function render(){
+let n=Object.values(state.done).filter(Boolean).length;
+let xp=n*100+state.sessions*50;
+let p=Math.round(n/total*100);
+
+el("xp").textContent=xp;
+el("count").textContent=n+"/"+total;
+el("percent").textContent=p+"%";
+el("progress").style.width=p+"%";
+
+el("level").textContent="👑 Level "+(Math.floor(xp/500)+1)+" - "+(p===100?"Finals Queen!":p>=50?"Academic Weapon":p>=20?"Study Princess":"Future Star");
+
+let d=el("day").value;
 let html=notes[d]?`<div class="reward">${notes[d]}</div>`:"";
+
 (plan[d]||[]).forEach(([s,...ids])=>{
 html+=`<h3>${courses[s].emoji} ${courses[s].name}</h3>`;
 ids.forEach(i=>html+=task(s,i));
 });
+
 el("missions").innerHTML=html;
+
 el("subjects").innerHTML=courses.map((c,s)=>{
 let done=c.tasks.filter((_,i)=>state.done[s+"-"+i]).length;
-return `<div class="card subject">
+
+return `<div class="card">
 <h2>${c.emoji} ${c.name}</h2>
 <small>${done}/${c.tasks.length} completed</small>
-<div class="track"><div class="fill" style="width:${done/c.tasks.length*100}%"></div></div>
-${c.tasks.map((_,i)=>task(s,i)).join("")}</div>`;
+<div class="track">
+<div class="fill" style="width:${done/c.tasks.length*100}%"></div>
+</div>
+${c.tasks.map((_,i)=>task(s,i)).join("")}
+</div>`;
 }).join("");
+
 let rewards=[
 [300,"☕ Coffee break"],
 [700,"🍫 Favorite snack"],
@@ -21,7 +332,12 @@ let rewards=[
 [5000,"🍰 Favorite dessert"],
 [6900,"👑 Finals Queen celebration"]
 ];
-el("rewardList").innerHTML=rewards.map(([x,r])=>`<div class="reward ${xp>=x?"unlocked":""}">${xp>=x?"✓":"🔒"} ${r}<br><small>${x} XP</small></div>`).join("");
+
+el("rewardList").innerHTML=rewards.map(([x,r])=>`<div class="reward ${xp>=x?"unlocked":""}">
+${xp>=x?"✓":"🔒"} ${r}
+<br><small>${x} XP</small>
+</div>`).join("");
+
 let goals=[
 [n>=1,"First chapter"],
 [n>=5,"5 tasks"],
@@ -33,42 +349,77 @@ let goals=[
 [state.sessions>=5,"5 sessions"],
 [n===total,"Finals Queen"]
 ];
-el("bingo").innerHTML=goals.map(([ok,t])=>`<div class="tile ${ok?"unlocked":""}">${ok?"✨":"♡"}<br>${t}</div>`).join("");
+
+el("bingo").innerHTML=goals.map(([ok,t])=>`<div class="tile ${ok?"unlocked":""}">
+${ok?"✨":"♡"}<br>${t}
+</div>`).join("");
+
 el("sessions").textContent="Completed sessions: "+state.sessions;
+
 el("exams").innerHTML=courses.map(c=>{
-let days=Math.ceil((new Date(2026,11,c.exam)-new Date(new Date().setHours(0,0,0,0)))/86400000);
-return <div class="reward">${c.emoji} <b>${c.name}</b><br><small>Dec ${c.exam} · ${c.time}</small><br>${days<0?"Exam passed":days===0?"Today!":days+" days left"}</div>;
+let today=new Date();
+today.setHours(0,0,0,0);
+let days=Math.round((new Date(2026,11,c.exam)-today)/86400000);
+
+return `<div class="reward">
+${c.emoji} <b>${c.name}</b>
+<br><small>Dec ${c.exam} - ${c.time}</small>
+<br>${days<0?"Exam passed":days===0?"Today!":days+" days left"}
+</div>`;
 }).join("");
 }
+
 function tab(id,b){
-["daily","subjects","focus","rewards"].forEach(x=>el(x).classList.toggle("hidden",x!==id));
+["daily","subjects","focus","rewards"].forEach(x=>{
+el(x).classList.toggle("hidden",x!==id);
+});
 document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
 b.classList.add("active");
 }
-let remaining=1500,interval=null,deadline=0,isBreak=false;
+
+let remaining=1500;
+let interval=null;
+let deadline=0;
+let isBreak=false;
+
 function clock(){
 el("clock").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");
 }
+
 function pause(){
-clearInterval(interval);interval=null;
+clearInterval(interval);
+interval=null;
 }
+
 function setTimer(m){
-pause();remaining=m*60;isBreak=m===5;clock();
+pause();
+remaining=m*60;
+isBreak=m===5;
+clock();
 }
+
 function start(){
 if(interval||remaining<=0)return;
 deadline=Date.now()+remaining*1000;
+
 interval=setInterval(()=>{
 remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));
 clock();
+
 if(remaining===0){
 pause();
-if(!isBreak){state.sessions++;save();render();}
+if(!isBreak){
+state.sessions++;
+save();
+render();
+}
 alert("Session complete! ♡");
 }
 },250);
 }
-render();clock();
+
+render();
+clock();
 </script>
 </body>
 </html>
