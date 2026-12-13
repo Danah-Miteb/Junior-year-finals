@@ -1,0 +1,74 @@
+let html=notes[d]?`<div class="reward">${notes[d]}</div>`:"";
+(plan[d]||[]).forEach(([s,...ids])=>{
+html+=`<h3>${courses[s].emoji} ${courses[s].name}</h3>`;
+ids.forEach(i=>html+=task(s,i));
+});
+el("missions").innerHTML=html;
+el("subjects").innerHTML=courses.map((c,s)=>{
+let done=c.tasks.filter((_,i)=>state.done[s+"-"+i]).length;
+return `<div class="card subject">
+<h2>${c.emoji} ${c.name}</h2>
+<small>${done}/${c.tasks.length} completed</small>
+<div class="track"><div class="fill" style="width:${done/c.tasks.length*100}%"></div></div>
+${c.tasks.map((_,i)=>task(s,i)).join("")}</div>`;
+}).join("");
+let rewards=[
+[300,"☕ Coffee break"],
+[700,"🍫 Favorite snack"],
+[1200,"🎬 Watch an episode"],
+[2000,"🛍 Little treat"],
+[3500,"🧖 Self-care night"],
+[5000,"🍰 Favorite dessert"],
+[6900,"👑 Finals Queen celebration"]
+];
+el("rewardList").innerHTML=rewards.map(([x,r])=>`<div class="reward ${xp>=x?"unlocked":""}">${xp>=x?"✓":"🔒"} ${r}<br><small>${x} XP</small></div>`).join("");
+let goals=[
+[n>=1,"First chapter"],
+[n>=5,"5 tasks"],
+[state.sessions>=1,"Focus session"],
+[n>=10,"10 tasks"],
+[n>=20,"Study star"],
+[courses.some((c,s)=>c.tasks.every((_,i)=>state.done[s+"-"+i])),"One course"],
+[n>=35,"Halfway"],
+[state.sessions>=5,"5 sessions"],
+[n===total,"Finals Queen"]
+];
+el("bingo").innerHTML=goals.map(([ok,t])=>`<div class="tile ${ok?"unlocked":""}">${ok?"✨":"♡"}<br>${t}</div>`).join("");
+el("sessions").textContent="Completed sessions: "+state.sessions;
+el("exams").innerHTML=courses.map(c=>{
+let days=Math.ceil((new Date(2026,11,c.exam)-new Date(new Date().setHours(0,0,0,0)))/86400000);
+return <div class="reward">${c.emoji} <b>${c.name}</b><br><small>Dec ${c.exam} · ${c.time}</small><br>${days<0?"Exam passed":days===0?"Today!":days+" days left"}</div>;
+}).join("");
+}
+function tab(id,b){
+["daily","subjects","focus","rewards"].forEach(x=>el(x).classList.toggle("hidden",x!==id));
+document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
+}
+let remaining=1500,interval=null,deadline=0,isBreak=false;
+function clock(){
+el("clock").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");
+}
+function pause(){
+clearInterval(interval);interval=null;
+}
+function setTimer(m){
+pause();remaining=m*60;isBreak=m===5;clock();
+}
+function start(){
+if(interval||remaining<=0)return;
+deadline=Date.now()+remaining*1000;
+interval=setInterval(()=>{
+remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+clock();
+if(remaining===0){
+pause();
+if(!isBreak){state.sessions++;save();render();}
+alert("Session complete! ♡");
+}
+},250);
+}
+render();clock();
+</script>
+</body>
+</html>
